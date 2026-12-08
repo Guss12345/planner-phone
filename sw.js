@@ -1,5 +1,5 @@
 // Keeps the app itself available offline. Your data is never cached here: it comes from OneDrive.
-const CACHE = "planner-v1";
+const CACHE = "planner-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "lib/msal-browser.min.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(
