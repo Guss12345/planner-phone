@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<meta name="theme-color" content="#15171c">
+<title>Personal Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <h1 id="heading">Planner</h1>
+  <button id="refresh" class="icon" title="Reload from OneDrive" aria-label="Reload">⟳</button>
+</header>
+<main id="view"></main>
+<nav id="tabs">
+  <button data-tab="today" class="on"><span>☀︎</span>Today</button>
+  <button data-tab="calendar"><span>▦</span>Calendar</button>
+  <button data-tab="food"><span>◍</span>Food</button>
+</nav>
+<div id="sheet" hidden><div id="sheetBody"></div></div>
+<div id="toast" hidden></div>
+<script src="config.js"></script>
+<script src="lib/msal-browser.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

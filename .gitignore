@@ -1,0 +1,16 @@
+# Planner data must never be committed (the app's own files are .js/.css/.html/.webmanifest/.png)
+*.json
+*.json.*
+*.bak
+*.unreadable*
+*.pdf
+*.docx
+*.jpg
+*.jpeg
+*.heic
+records/
+recipes/
+holidays/
+data-location.txt
+tv.json
+.env*
