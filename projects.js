@@ -50,7 +50,6 @@ PAGES.project = {
       const n = tasks.filter(x => x.t.Status === s).length;
       return `<button role="tab" class="${s === boardStatus ? "on" : ""}" data-act="boardStatus" data-arg="${s}">${label} <span class="num">${n}</span></button>`;
     }).join("")}</div>`;
-    html += `<button class="btn" data-act="addTask" data-arg="${esc(p.Id)}">Add a task</button>`;
     const shown = tasks.filter(x => x.t.Status === boardStatus)
       .sort((a, b) => PRIORITIES.indexOf(b.t.Priority) - PRIORITIES.indexOf(a.t.Priority) || String(b.t.Completed || b.t.Created).localeCompare(String(a.t.Completed || a.t.Created)));
     html += `<div class="list">${shown.length ? shown.slice(0, 200).map(({ e, f, t }) => row({ act: "task", arg: `${p.Id}|${t.Id}`, dot: e.Color || p.Color,
@@ -59,6 +58,7 @@ PAGES.project = {
       : empty(`Nothing in ${STATUSES.find(s => s[0] === boardStatus)[1].toLowerCase()}.`)}</div>`;
     return html;
   },
+  fab: id => projectById(id) ? { label: "Add a task", act: "addTask", arg: id } : null,
 };
 ACT.boardStatus = s => { boardStatus = s; render(); };
 

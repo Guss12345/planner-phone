@@ -43,20 +43,19 @@ PAGES.spiritual = {
     if (spSeg === "dreams") {
       const dreams = entries.filter(e => e.Kind === "Dream");
       const month = dreams.filter(d => parseLocal(d.Date) >= addDays(today(), -30)).length;
-      html += `<button class="btn" data-act="newEntry" data-arg="Dream">New dream</button>`;
       if (dreams.length) html += `<p class="lede">${plural(dreams.length, "dream")} · ${dreams.filter(d => d.Lucid).length} lucid · ${dreams.filter(d => d.Recurring).length} recurring · ${month} this month</p>`;
       return html + `<h2>Dreams</h2><div class="list">${dreams.length ? dreams.slice(0, 150).map(entryRow).join("") : empty("No dreams written down yet.", " Best done as soon as you wake.")}</div>`;
     }
     const kinds = ["Journal", "Gratitude", "Prayer"];
     html += `<div class="chips"><button class="chip ${spKind ? "" : "on"}" data-act="spKind" data-arg="">All</button>${kinds.map(k =>
       `<button class="chip ${spKind === k ? "on" : ""}" data-act="spKind" data-arg="${k}">${k}</button>`).join("")}</div>`;
-    html += `<button class="btn" data-act="newEntry" data-arg="${spKind || "Journal"}">New ${(spKind || "journal").toLowerCase()} entry</button>`;
     const t = today();
     const onThisDay = entries.filter(e => e.Kind !== "Dream" && (() => { const d = parseLocal(e.Date); return d.getMonth() === t.getMonth() && d.getDate() === t.getDate() && d.getFullYear() < t.getFullYear(); })());
     if (onThisDay.length && !spKind) html += `<h2>On this day</h2><div class="list">${onThisDay.slice(0, 3).map(entryRow).join("")}</div>`;
     const list = entries.filter(e => e.Kind !== "Dream" && (!spKind || e.Kind === spKind));
     return html + `<h2>Entries<span class="aside">${list.length}</span></h2><div class="list">${list.length ? list.slice(0, 150).map(entryRow).join("") : empty("Nothing written yet.", " Today's prompt is waiting.")}</div>`;
   },
+  fab: () => !spirit() || spSeg === "review" ? null : spSeg === "dreams" ? { label: "New dream", act: "newEntry", arg: "Dream" } : { label: `New ${(spKind || "journal").toLowerCase()} entry`, act: "newEntry", arg: spKind || "Journal" },
 };
 ACT.spSeg = s => { spSeg = s; render(); };
 ACT.spKind = k => { spKind = k || null; render(); };

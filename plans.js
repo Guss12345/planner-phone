@@ -59,11 +59,12 @@ PAGES.plans = {
     const p = planFor(planDay);
     html += `<h2>${p?.TemplateName ? esc(p.TemplateName) : "Running order"}${p ? `<span class="aside">${plural(p.Blocks.length, "block")}</span>` : ""}</h2><div class="list">`;
     html += p?.Blocks?.length ? p.Blocks.map((b, i) => blockRow(b, i, planDay)).join("") : empty("No plan for this day.", " Add a block, or apply one of your templates.");
-    html += `<button class="row add" data-act="addBlock">${icon("plus")}Add block</button></div>`;
+    html += `</div>`;
     html += `<button class="btn secondary" data-act="applyTemplate">Apply a template…</button>`;
     if (p) html += `<button class="btn danger" data-act="clearDay">Clear this day</button>`;
     return html;
   },
+  fab: () => ({ label: "Add block", act: "addBlock" }),
 };
 ACT.pday = n => { planDay = +n === 0 ? today() : addDays(planDay, +n); render(); };
 

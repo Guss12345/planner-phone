@@ -1,5 +1,5 @@
 // Keeps the app itself available offline. Your data is never cached here: it comes from OneDrive.
-const CACHE = "planner-v3";
+const CACHE = "planner-v4";
 const SHELL = ["./", "index.html", "style.css", "app.js", "config.js", "lib/msal-browser.min.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png",
   "plans.js", "finance.js", "spiritual.js", "health.js", "travel.js", "projects.js", "kitchen.js", "alarms.js"];
 // Each file is cached on its own, so one missing file doesn't stop the rest being kept.

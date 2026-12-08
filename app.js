@@ -107,10 +107,18 @@ const empty = (title, text = "") => `<div class="empty"><b>${esc(title)}</b>${es
 const meter = (ratio, cls = "") => `<div class="meter ${cls}"><i style="width:${Math.max(0, Math.min(100, (ratio || 0) * 100)).toFixed(1)}%"></i></div>`;
 const seg = (items, current, act) => `<div class="seg" role="tablist">${items.map(([v, label]) =>
   `<button role="tab" aria-selected="${v === current}" class="${v === current ? "on" : ""}" data-act="${act}" data-arg="${esc(v)}">${esc(label)}</button>`).join("")}</div>`;
-const dateBar = (d, act) => `<div class="datebar"><button class="icon" data-act="${act}" data-arg="-1" aria-label="Previous day">${icon("left")}</button>
-  <b>${sameDay(d, today()) ? "Today" : sameDay(d, addDays(today(), 1)) ? "Tomorrow" : sameDay(d, addDays(today(), -1)) ? "Yesterday" : niceDay(d)}</b>
-  ${sameDay(d, today()) ? "" : `<button class="today" data-act="${act}" data-arg="0">Today</button>`}
-  <button class="icon" data-act="${act}" data-arg="1" aria-label="Next day">${icon("chev")}</button></div>`;
+/** The day being shown, big, with labelled Previous / Today / Next buttons under it. */
+const dateBar = (d, act) => {
+  const rel = sameDay(d, today()) ? "Today" : sameDay(d, addDays(today(), 1)) ? "Tomorrow" : sameDay(d, addDays(today(), -1)) ? "Yesterday" : "";
+  return `<div class="datebar"><div class="when">${rel ? `${rel}, ` : ""}${niceDay(d)}</div><div class="navbtns">
+    <button data-act="${act}" data-arg="-1">‹ Previous</button>${rel === "Today" ? "" : `<button data-act="${act}" data-arg="0">Today</button>`}<button data-act="${act}" data-arg="1">Next ›</button></div></div>`;
+};
+/** Same for a month. */
+const monthBar = (d, act, nowLabel = "This month") => {
+  const isNow = d.getFullYear() === new Date().getFullYear() && d.getMonth() === new Date().getMonth();
+  return `<div class="datebar"><div class="when">${MONTHS[d.getMonth()]} ${d.getFullYear()}</div><div class="navbtns">
+    <button data-act="${act}" data-arg="-1">‹ Previous</button>${isNow ? "" : `<button data-act="${act}" data-arg="0">${nowLabel}</button>`}<button data-act="${act}" data-arg="1">Next ›</button></div></div>`;
+};
 const field = (label, inner) => `<div class="field"><label>${esc(label)}</label>${inner}</div>`;
 const numIn = (id, value, { decimal = true, unit = "", min = 0, max } = {}) =>
   `<div class="unit"><input id="${id}" type="number" ${decimal ? 'inputmode="decimal" step="any"' : 'inputmode="numeric" step="1"'} min="${min}"${max != null ? ` max="${max}"` : ""} value="${value ?? ""}">${unit ? `<span>${esc(unit)}</span>` : ""}</div>`;
@@ -203,8 +211,11 @@ function offlineCopy(name) {
 const data = name => files[name]?.data ?? null;
 
 // ---------- navigation ----------
-/** id -> { title: string | arg => string, files: [file names to load first], render: arg => html, after?: arg => void } */
+/** id -> { title: string | arg => string, files: [file names to load first], render: arg => html, fab?: arg => { label, act, arg }, after?: arg => void } */
 const PAGES = {};
+/** Page -> [colour (the PC tracker's colour, --sec-*), icon] shown beside the title. */
+const SECTION = { finance: ["fin", "wallet"], spiritual: ["spi", "book"], health: ["hea", "heart"], travel: ["tra", "plane"], trip: ["tra", "plane"],
+  projects: ["pro", "board"], project: ["pro", "board"], recipes: ["foo", "recipe"], recipe: ["foo", "recipe"], shopping: ["foo", "cart"], alarms: ["pla", "alarm"] };
 /** data-act name -> (arg, element, event) => void */
 const ACT = {};
 let tab = "today", stack = [];
@@ -217,7 +228,11 @@ function render() {
   const p = PAGES[page];
   if (!p) { stack = []; tab = "today"; return render(); }
   $("#back").hidden = !stack.length;
-  $("#heading").textContent = typeof p.title === "function" ? p.title(arg) : p.title;
+  if (stack.length) { const prev = stack[stack.length - 2] || { page: tab }, pp = PAGES[prev.page]; $("#backLabel").textContent = typeof pp.title === "function" ? pp.title(prev.arg) : pp.title; }
+  const title = typeof p.title === "function" ? p.title(arg) : p.title, sec = SECTION[page];
+  $("#heading").innerHTML = (sec ? `<span style="color:var(--sec-${sec[0]});display:flex">${icon(sec[1])}</span>` : "") + esc(title);
+  const fab = $("#fab");
+  fab.hidden = true;
   const need = (p.files || []).filter(n => !(n in files));
   if (need.length) {
     $("#view").innerHTML = skeleton();
@@ -226,6 +241,9 @@ function render() {
   }
   const html = p.render(arg);
   if (typeof html === "string") $("#view").innerHTML = html;
+  // The page's main action, as a big button in thumb reach.
+  const f = p.fab?.(arg);
+  if (f) { fab.innerHTML = `${icon("plus")}<span>${esc(f.label)}</span>`; fab.dataset.act = f.act; if (f.arg != null) fab.dataset.arg = f.arg; else delete fab.dataset.arg; fab.hidden = false; }
   p.after?.(arg);
 }
 
@@ -420,7 +438,7 @@ PAGES.today = {
     const hol = holidayOn(d), evs = eventsOn(d);
     if (hol) html += holidayRow(hol);
     html += evs.length ? evs.map(eventRow).join("") : (hol ? "" : empty("Nothing planned today.", " Tap Add event to put something in."));
-    html += `<button class="row add" data-act="addEvent" data-arg="${ymd(d)}">${icon("plus")}Add event</button></div>`;
+    html += `</div>`;
 
     if (typeof planSummary === "function") html += planSummary(d);
 
@@ -441,6 +459,7 @@ PAGES.today = {
     if (!any) html += empty("Nothing in the next 30 days.");
     return html + "</div>";
   },
+  fab: () => ({ label: "Add event", act: "addEvent", arg: ymd(today()) }),
 };
 ACT.goTab = t => { tab = t; stack = []; if (t === "food") { foodDay = today(); foodSeg = "diary"; } if (t === "plans") planDay = today(); render(); window.scrollTo(0, 0); };
 
@@ -451,8 +470,7 @@ PAGES.calendar = {
   render() {
     const y = calMonth.getFullYear(), m = calMonth.getMonth();
     const first = new Date(y, m, 1), startOffset = (first.getDay() + 6) % 7, t = today();
-    let html = `<div class="month"><div class="bar2"><button class="icon" data-act="month" data-arg="-1" aria-label="Previous month">${icon("left")}</button>
-      <b>${MONTHS[m]} ${y}</b><button class="icon" data-act="month" data-arg="1" aria-label="Next month">${icon("chev")}</button></div><div class="grid">`;
+    let html = monthBar(calMonth, "month") + `<div class="month"><div class="grid">`;
     html += DOW.map(d => `<div class="dow">${d[0]}</div>`).join("");
     for (let i = 0; i < 42; i++) {
       const d = addDays(first, i - startOffset);
@@ -465,10 +483,11 @@ PAGES.calendar = {
     const hol = holidayOn(calSel), evs = eventsOn(calSel);
     if (hol) html += holidayRow(hol);
     html += evs.length ? evs.map(eventRow).join("") : (hol ? "" : empty("Nothing planned."));
-    return html + `<button class="row add" data-act="addEvent" data-arg="${ymd(calSel)}">${icon("plus")}Add event</button></div>`;
+    return html + `</div>`;
   },
+  fab: () => ({ label: "Add event", act: "addEvent", arg: ymd(calSel) }),
 };
-ACT.month = n => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +n, 1); render(); };
+ACT.month = n => { if (+n === 0) { calSel = today(); calMonth = new Date(calSel.getFullYear(), calSel.getMonth(), 1); } else calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +n, 1); render(); };
 ACT.calDay = s => { calSel = parseLocal(s); if (calSel.getMonth() !== calMonth.getMonth()) calMonth = new Date(calSel.getFullYear(), calSel.getMonth(), 1); render(); };
 ACT.addEvent = s => openEditor(null, s);
 ACT.editEvent = id => { const a = appts().find(x => x.Id === id); if (a) openEditor(a); };
@@ -568,6 +587,7 @@ PAGES.food = {
     return html;
   },
 };
+PAGES.food.fab = () => foodSeg === "diary" && food() ? { label: "Add food", act: "addFood", arg: `${guessMeal()}|0` } : null;
 ACT.foodSeg = s => { foodSeg = s; render(); };
 ACT.fday = n => { foodDay = +n === 0 ? today() : addDays(foodDay, +n); render(); };
 ACT.addFood = s => { const [meal, slot] = s.split("|"); openAddFood(meal, +slot); };
@@ -652,8 +672,19 @@ const MORE = [];
 PAGES.more = {
   title: "More",
   render: () => `<div style="height:8px"></div><div class="list">${MORE.map(([id, label, ic, sub]) =>
-    row({ act: "go", arg: id, lead: `<span style="color:var(--accent);display:flex">${icon(ic)}</span>`, title: esc(label), sub: esc(sub), chev: true })).join("")}</div>`,
+    row({ act: "go", arg: id, lead: `<span style="color:var(--sec-${SECTION[id]?.[0] || "pla"});display:flex">${icon(ic)}</span>`, title: esc(label), sub: esc(sub), chev: true })).join("")}</div>
+    <h2>Text size</h2>${seg([["normal", "Normal"], ["large", "Large"], ["xl", "Extra large"]], textSize(), "textSize")}
+    <p class="lede">This adds to the text size set in the iPhone's Settings (Display &amp; Brightness, Text Size).</p>
+    <h2>OneDrive</h2><button class="btn secondary" data-act="refresh">Reload everything from OneDrive</button>
+    <p class="lede">Or pull down on any page.</p>`,
 };
+/** The app's own text size on top of the iPhone's (Normal / Large / Extra large), kept on this phone. */
+function textSize() { try { return localStorage.getItem("textSize") || "large"; } catch { return "large"; } }
+function applyTextSize(v) {
+  const root = document.documentElement;
+  root.classList.remove("ts-normal", "ts-large", "ts-xl"); root.classList.add("ts-" + v);
+}
+ACT.textSize = v => { try { localStorage.setItem("textSize", v); } catch { } applyTextSize(v); render(); };
 
 // ---------- start ----------
 async function start() {

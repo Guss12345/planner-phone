@@ -38,10 +38,7 @@ PAGES.finance = {
     const f = fin();
     if (!f) return `<div class="center">No finance.json in OneDrive yet. Open Finances on the PC once to set it up.</div>`;
     const m = finMonth, s = finSummary(f, m), isNow = monthKey(m) === monthKey(new Date());
-    let html = `<div class="datebar"><button class="icon" data-act="fmonth" data-arg="-1" aria-label="Previous month">${icon("left")}</button>
-      <b>${MONTHS[m.getMonth()]} ${m.getFullYear()}</b>${isNow ? "" : `<button class="today" data-act="fmonth" data-arg="0">This month</button>`}
-      <button class="icon" data-act="fmonth" data-arg="1" aria-label="Next month">${icon("chev")}</button></div>`;
-    html += `<button class="btn" data-act="addSpend">Add a spend</button>`;
+    let html = monthBar(m, "fmonth") + `<div style="height:12px"></div>`;
     const left = s.spendPlan - s.spendActual;
     const assign = s.incomePlan <= 0 ? ["–", "Plan your income on the PC to see this", ""]
       : Math.abs(s.unassigned) < 0.5 ? [money(0), "Every rand has a job", "goodtxt"]
@@ -75,6 +72,7 @@ PAGES.finance = {
     }).join("") : empty("Nothing logged this month yet.", " Tap Add a spend, or a category.");
     return html + `</div>`;
   },
+  fab: () => fin() ? { label: "Add a spend", act: "addSpend" } : null,
 };
 ACT.fmonth = n => { finMonth = +n === 0 ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : new Date(finMonth.getFullYear(), finMonth.getMonth() + +n, 1); render(); };
 

@@ -20,7 +20,7 @@ PAGES.alarms = {
     let html = `<p class="lede">Alarms ring on the PC (and show on the TV). The PC needs to be on.</p>`;
     html += `<h2>Set</h2><div class="list">${list.length ? list.map(a => {
       const at = parseLocal(a.At), w = alarmWhen(at);
-      return row({ act: "removeAlarm", arg: a.Id, title: `<span class="num">${time12(at)}</span>`, sub: `${w.day}${w.left ? ` · ${w.left}` : ""}`, right: "Remove" });
+      return row({ act: "alarm", arg: a.Id, title: `<span class="num">${time12(at)}</span>`, sub: `${w.day}${w.left ? ` · ${w.left}` : ""}`, chev: true });
     }).join("") : empty("No alarms set.")}</div>`;
     html += `<h2>New alarm</h2><div class="chips">${[10, 20, 30, 45, 60, 90].map(m => `<button class="chip" data-act="alarmIn" data-arg="${m}">In ${m < 60 ? m + " min" : durText(m * MIN)}</button>`).join("")}</div>`;
     const soon = new Date(Date.now() + HOUR);
@@ -50,6 +50,12 @@ ACT.alarmAt = () => {
   if (!date && at <= now) at = addDays(at, 1), at.setHours(h, m, 0, 0); // like the PC: tomorrow if it's already passed today
   addAlarm(at);
 };
+ACT.alarm = id => {
+  const a = (data(ALARMS)?.Alarms || []).find(x => x.Id === id); if (!a) return;
+  const at = parseLocal(a.At), w = alarmWhen(at);
+  sheet(`Alarm at ${time12(at)}`, `<div class="list">${row({ title: `${w.day}, ${niceDate(at)}`, sub: w.left })}</div>
+    <button class="btn danger" data-act="removeAlarm" data-arg="${esc(id)}">Remove this alarm</button>`);
+};
 ACT.removeAlarm = id => {
   const a = (data(ALARMS)?.Alarms || []).find(x => x.Id === id); if (!a) return;
   const at = parseLocal(a.At);
@@ -57,7 +63,7 @@ ACT.removeAlarm = id => {
   busy(async () => {
     let removed = null;
     await update(ALARMS, d => { const k = (d.Alarms || []).findIndex(x => x.Id === id); if (k < 0) return false; removed = d.Alarms.splice(k, 1)[0]; });
-    render();
+    closeSheet(); render();
     if (removed) toast("Alarm removed", { undo: () => update(ALARMS, d => { if (d.Alarms.some(x => x.Id === id)) return false; d.Alarms.push(removed); }) });
   });
 };

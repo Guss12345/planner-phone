@@ -78,7 +78,7 @@ function renderShopping() {
   const items = food()?.Shopping || [];
   const todo = items.filter(i => !i.Done), done = items.filter(i => i.Done);
   let html = `<div class="inline" style="margin-top:4px"><input id="shopText" placeholder="Add an item" enterkeyhint="done" autocomplete="off" aria-label="New item">
-    <button class="btn" data-act="addShop" aria-label="Add">${icon("plus")}</button></div>`;
+    <button class="btn" data-act="addShop">Add</button></div>`;
   const shopRow = i => row({ act: "tickShop", arg: i.Id, lead: tickBox(i.Done), title: esc(i.Text), sub: i.Recipe ? `for ${esc(i.Recipe)}` : "", cls: i.Done ? "done" : "" });
   html += `<h2>To buy<span class="aside">${todo.length}</span></h2><div class="list">${todo.length ? todo.map(shopRow).join("") : empty("Nothing to buy.", " Add items above or from a recipe.")}</div>`;
   if (done.length) html += `<h2>In the basket<span class="aside">${done.length}</span></h2><div class="list">${done.map(shopRow).join("")}</div>

@@ -121,7 +121,7 @@ function dailyHtml(h) {
   const water = e.Water ?? 0, wGoal = g.Water ?? 8;
   html += `<h2>Activity and daily</h2><div class="card" style="margin-bottom:8px"><div class="water"><div class="grow"><b class="num">Water ${water} / ${wGoal}</b>
       <div class="muted" style="font-size:var(--t-sub)">${water >= wGoal ? "Goal reached" : `${wGoal - water} glasses to go`}</div></div>
-      <button class="chip" data-act="water" data-arg="-1" aria-label="One glass less">−</button><button class="chip on" data-act="water" data-arg="1">+ Glass</button></div>
+      <button class="chip" data-act="water" data-arg="-1">− Glass</button><button class="chip on" data-act="water" data-arg="1">+ Glass</button></div>
       ${meter(water / wGoal)}</div><div class="stats">
     ${tile("Steps", "Steps", e.Steps, g.Steps, "steps")}${tile("ExerciseMinutes", "Exercise", e.ExerciseMinutes, g.ExerciseMinutes, "min")}
     ${tile("SleepHours", "Sleep", e.SleepHours, g.SleepHours, "hours")}${tile("WeightKg", "Weight", e.WeightKg, g.TargetWeightKg, "kg")}${tile("DistanceKm", "Distance", e.DistanceKm, null, "km")}</div>`;
