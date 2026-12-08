@@ -5,9 +5,13 @@ same OneDrive files as the PC planner (OneDrive\PersonalPlanner), so the phone a
 data. It's free: no App Store, no Apple developer account.
 
 What it does:
-- **Today**: today's events and public holidays, today's calories, and the next 30 days.
+- **Today**: today's events and public holidays, what's left of today's plan, today's calories, and the next 30 days.
 - **Calendar**: month view; tap a day to see it; add, edit or delete events (types, all-day and multi-day, yearly repeats, the PC bell).
-- **Food**: each day's meals with totals against your goals; add from your saved foods (most-used first), or something new; remove an item.
+- **Food**: each day's meals with totals against your goals; add from your saved foods (most-used first), or something new; remove an item. Also Recipes (search, read, send ingredients to the list) and the Shopping list (add, tick, clear).
+- **Plans**: any day's running order: add, edit or remove blocks, apply a template, clear a day.
+- **More**: Finances (budget per category, spent, left to assign, add a spend), Spiritual (journal, gratitude, prayer, dreams, the life review), Health (energy, symptoms, water and activity, alcohol, meds due today, records), Travel (trips, itinerary and packing ticks), Projects (boards, add a task, move it), Recipes, Shopping list and Alarms (set alarms the PC rings).
+
+It follows the phone's light or dark setting and text size. Pull down on any page to reload from OneDrive. Health (about 1 MB) is only downloaded when you open it.
 
 Saving is safe: if the PC changed the same file a moment earlier, the phone re-reads it and applies your change on top,
 so nothing is overwritten. The PC app picks up the phone's changes within a few seconds of OneDrive syncing.
