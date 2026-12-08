@@ -163,3 +163,8 @@ textarea { min-height:96px; resize:vertical; line-height:1.4; }
 .center { padding:40px 24px; color:var(--muted); }
 .center .btn { width:auto; margin:20px 0 0; padding:13px 26px; display:inline-block; }
 .stars { color:var(--warn); letter-spacing:1px; }
+button.stat { display:flex; flex-direction:column; justify-content:flex-start; text-align:left; width:100%; }
+button.stat:active { background:var(--press); }
+.water { display:flex; align-items:center; gap:8px; }
+.water .grow { flex:1; }
+.water .chip { min-width:48px; }
